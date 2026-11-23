@@ -15,17 +15,29 @@ const Answer = {
         return Math.floor((Math.random() * (max - min + 1)) + min);
     },
 
-    speak (text, Language, Tune, speed) {
+    copy (text) {
+        navigator.clipboard.writeText(text);
+        return this
+    },
+
+    sound (text, Language, Tune, speed) {
         let sound = new SpeechSynthesisUtterance(text);
-        sound.lang = Language;
-        sound.pitch = Tune;
-        sound.rate = speed;
+        sound.lang = Language || "ar-EG";
+        sound.pitch = Tune || 1;
+        sound.rate = speed || 1;
         return sound
+    },
+
+    speak (sound) {
+        speechSynthesis.cancel();
+        speechSynthesis.speak(sound);
+        return this
     },
     
     // ==== DOM ====
     getid (id) {
         let data;
+        if (typeof id !== "string") return id;
         if ( id && (id.startsWith("#") || id.startsWith("."))) {
             data = document.querySelector(id);
         } else {
@@ -102,7 +114,7 @@ const Answer = {
     
     show (id) {
         const data = this.getid(id);
-        if (data) data.style.display = "";
+        if (data) data.style.display = "block";
         return this
     },
     
@@ -116,6 +128,29 @@ const Answer = {
 
     var (name, data) {
         document.documentElement.style.setProperty(name, data);
+        return this
+    },
+
+    scroll (id) {
+        const data = this.getid(id);
+        if (data) data.scrollIntoView({ behavior: "smooth" });
+        return this
+    },
+
+    shake (power) {
+        power = power || 100;
+        if (navigator.vibrate) navigator.vibrate(power);
+        return this
+    },
+
+    blur (id, num) {
+        num = num || 10;
+        if (!id) return id
+        try {
+            this.getid(id).style.backdropFilter = 'blur(' + num + 'px)';
+        } catch {
+            return id
+        }
         return this
     },
     
@@ -177,22 +212,22 @@ const Answer = {
     // ==== SERVER ====
     
     send (url, data, type) {
-         return fetch(url, {
-            method: 'POST',
-            headers: {'Content-Type': type || 'application/json'},
-            body: this.json(data)
-        }).then(res => res.json()).catch(err => {console.warn("Send Failed " + err)})
+        return fetch(url, {
+        method: 'POST',
+        headers: {'Content-Type': type || 'application/json'},
+        body: (data instanceof FormData) ? data : (typeof data === "object" ? this.json(data) : data)
+        }).then(res => res.text().then(t => { try { return JSON.parse(t) } catch { return t } })).catch(err => {console.warn("Send Failed " + err)})
     },
-    
-    get (url) {
-        return fetch(url).then(res => res.json()).catch(err => {console.warn("Get Falied " + err)})
+
+    get (url, type) {
+        return fetch(url).then(res => res.text().then(t => { try { return JSON.parse(t) } catch { return t } })).catch(err => {console.warn("Get Falied " + err)})
     },
 
     // ==== transportation ====
 
     go (url) {
         window.location.href = url;
-        return this
+        return this;
     },
 
     open (url) {
