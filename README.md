@@ -1,6 +1,6 @@
 # Answer.js Library
 
-### Not just a library, it's a complete solution.
+## Not just a library, it's a complete solution.
 
 Answer.js was created to end the suffering with long and repetitive JavaScript codes. Instead of writing 10 lines to do one thing, one line with Answer.js will do it.
 
